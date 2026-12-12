@@ -15,7 +15,7 @@ sys.path.insert(0, str(RAIZ / "src"))
 import pandas as pd  # noqa: E402
 
 from jss import graficos  # noqa: E402
-from jss.analise import analisar  # noqa: E402
+from jss.analise import analisar, sensibilidade  # noqa: E402
 
 TABELAS = ("alfas", "geral", "por_unidade", "por_setor", "comparacao")
 CRUZADAS = ("quadrantes_por_unidade", "quadrantes_por_setor", "apoio_por_unidade")
@@ -44,6 +44,7 @@ if __name__ == "__main__":
     classificado = r["classificado"]
     resumo = {
         "respondentes": len(classificado),
+        "sensibilidade": sensibilidade(classificado),
         "com_quadrante": int(classificado["quadrante"].notna().sum()),
         "cortes_mediana": r["cortes"],
         "quadrantes_geral": classificado["quadrante"].value_counts().to_dict(),

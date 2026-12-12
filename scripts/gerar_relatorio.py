@@ -19,15 +19,7 @@ import pandas as pd  # noqa: E402
 NOMES = {"demanda": "Demanda", "controle": "Controle", "apoio": "Apoio social",
          "controle: discernimento": "Controle: discernimento intelectual",
          "controle: autoridade": "Controle: autoridade sobre decisões"}
-ESTILO = """
-body{font-family:Segoe UI,Arial,sans-serif;max-width:920px;margin:2rem auto;padding:0 1rem;color:#222;line-height:1.5}
-h1{font-size:1.6rem} h2{margin-top:2rem;border-bottom:2px solid #0072B2;padding-bottom:.2rem;font-size:1.2rem}
-table{border-collapse:collapse;margin:1rem 0;font-size:.9rem} th,td{border:1px solid #ccc;padding:.3rem .6rem;text-align:right}
-th{background:#f0f4f8} td:first-child,th:first-child,td.t{text-align:left}
-img{max-width:100%} .aviso{background:#fff6dd;border-left:4px solid #E69F00;padding:.6rem 1rem}
-.pendente{background:#fde8e8;border-left:4px solid #D55E00;padding:.6rem 1rem}
-"""
-
+ESTILO = Path(__file__).with_name("relatorio.css").read_text(encoding="utf-8")
 
 def n(valor, casas=1) -> str:
     return f"{valor:.{casas}f}".replace(".", ",")
@@ -36,7 +28,7 @@ def n(valor, casas=1) -> str:
 def tabela(cabecalho: list[str], linhas: list[list[str]]) -> str:
     th = "".join(f"<th>{html.escape(c)}</th>" for c in cabecalho)
     corpo = "".join("<tr>" + "".join(f"<td>{html.escape(str(c))}</td>" for c in l) + "</tr>" for l in linhas)
-    return f"<table><tr>{th}</tr>{corpo}</table>"
+    return f'<div class="quadro" tabindex="0"><table><tr>{th}</tr>{corpo}</table></div>'
 
 
 def descritivo(df: pd.DataFrame, chaves: list[str]) -> str:
@@ -74,6 +66,10 @@ def montar(pasta: Path, sintetico: bool) -> str:
 
     partes = [
         f"<h1>Estresse no trabalho por setor: Job Stress Scale</h1>{aviso}",
+        '<div class="indicadores">'
+        f"<span><b>{resumo['respondentes']}</b>Respostas</span>"
+        f"<span><b>{total}</b>Classificadas</span>"
+        f"<span><b>{q.get('Alta exigência', 0)}</b>Alta exigência</span></div>",
         "<h2>1. Resumo executivo</h2><ul>",
         f"<li>{resumo['respondentes']} respondentes em duas unidades ({por_unidade['n'][0]} e {por_unidade['n'][1]}); "
         f"{total} com escore completo de demanda e controle.</li>",
@@ -133,6 +129,18 @@ def montar(pasta: Path, sintetico: bool) -> str:
         "<p>Aguiar OB, Fonseca MJM, Valente JG. Confiabilidade (teste-reteste) da escala sueca do Questionário "
         "Demanda-Controle entre Trabalhadores de Restaurantes Industriais. Rev Bras Epidemiol. 2010;13(2):212-222.</p>",
     ]
+    if resumo.get("sensibilidade"):
+        partes[7:7] = [
+            "<h2>O que muda com a mediana de cada unidade?</h2>",
+            "<p>As duas colunas de alta exigência contam pessoas entre as respostas válidas. "
+            "A última coluna inclui qualquer troca de quadrante. Deslize a tabela para comparar.</p>",
+            tabela(["Unidade", "Válidas", "Demanda local", "Controle local", "Alta · geral", "Alta · local", "Mudaram"],
+                   [[r["unidade"], r["n"], n(r["demanda"]), n(r["controle"]), r["geral"], r["local"], r["mudaram"]]
+                    for r in resumo["sensibilidade"]]),
+            "<p>Para comparar unidades, mantenha o corte geral. A mediana local situa cada pessoa "
+            "em relação aos próprios colegas e pode ocultar diferenças entre unidades. "
+            "Uma mudança de quadrante aqui reflete só a regra de classificação.</p>",
+        ]
     return ('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             f"<title>Estresse no trabalho por setor (JSS)</title><style>{ESTILO}</style></head><body>"

@@ -1,5 +1,25 @@
 {
   "respondentes": 130,
+  "sensibilidade": [
+    {
+      "unidade": "Unidade 1",
+      "n": 80,
+      "demanda": 15.0,
+      "controle": 17.5,
+      "geral": 15,
+      "local": 20,
+      "mudaram": 8
+    },
+    {
+      "unidade": "Unidade 2",
+      "n": 49,
+      "demanda": 17.0,
+      "controle": 15.0,
+      "geral": 19,
+      "local": 7,
+      "mudaram": 16
+    }
+  ],
   "com_quadrante": 129,
   "cortes_mediana": {
     "demanda": 16.0,

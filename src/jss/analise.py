@@ -107,6 +107,24 @@ def comparar_unidades(escores: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(linhas)
 
 
+def sensibilidade(classificado: pd.DataFrame) -> list[dict]:
+    """Compare cortes sem publicar respostas ou grupos com menos de cinco válidos."""
+    linhas = []
+    for nome, unidade in classificado.groupby("unidade"):
+        validos = unidade["quadrante"].notna()
+        if validos.sum() < 5:
+            continue
+        cortes = calcular_cortes(unidade)
+        local = classificar(unidade, cortes).loc[validos, "quadrante"]
+        geral = unidade.loc[validos, "quadrante"]
+        linhas.append(dict(unidade=str(nome), n=int(validos.sum()),
+                           demanda=float(cortes["demanda"]), controle=float(cortes["controle"]),
+                           geral=int(geral.eq("Alta exigência").sum()),
+                           local=int(local.eq("Alta exigência").sum()),
+                           mudaram=int(local.ne(geral).sum())))
+    return linhas
+
+
 def analisar(dados: pd.DataFrame) -> dict[str, object]:
     """Roda tudo a partir da tabela limpa e devolve as tabelas de resultado."""
     escores = calcular_escores(dados)

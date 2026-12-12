@@ -1,5 +1,9 @@
 # Estresse no Trabalho por Setor (Job Stress Scale)
 
+[Ler relatório interativo no navegador](https://balchuna.github.io/people/)
+
+**Sensibilidade ao corte.** Na simulação, 24 de 129 respostas válidas mudam de quadrante ao aplicar medianas locais. A contagem de alta exigência passa de 15 para 20 na primeira unidade e de 19 para 7 na segunda. Para comparar unidades, mantenha a mesma referência. Rode `python scripts/analisar.py` e depois `python scripts/gerar_relatorio.py` para gerar o relatório e as tabelas.
+
 Análise em Python de um questionário de estresse no trabalho, a Job Stress Scale, aplicado por setor em duas unidades de uma empresa. O projeto vai da planilha bruta ao relatório: limpeza, anonimização, pontuação, quadrantes de Karasek e comparação entre as unidades. Os dados publicados aqui são sintéticos.
 
 ## English summary
