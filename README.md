@@ -10,7 +10,7 @@ A people-analytics pipeline that goes from a messy survey export to a report: cl
 
 [**Move the cut-off yourself**](https://balchuna.github.io/people/?lang=en) · [Full report](https://balchuna.github.io/people/relatorio.html) · [Notebook](analise.ipynb) · [Scoring method and sources](docs/METODO.md) (the last three in Portuguese)
 
-![Share of each strain quadrant by department](resultados/figuras/quadrantes_por_setor.png)
+[![Interactive quadrant: 129 simulated workers by demand and control, with movable cut-offs](docs/quadrante.png)](https://balchuna.github.io/people/?lang=en)
 
 ## Two decisions that change the answer
 
