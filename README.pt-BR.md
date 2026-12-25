@@ -2,7 +2,7 @@
 
 [English](README.md) · **Português**
 
-[Ler relatório interativo no navegador](https://balchuna.github.io/people/)
+[Mover o corte e ver quem muda de grupo](https://balchuna.github.io/people/) · [Relatório completo](https://balchuna.github.io/people/relatorio.html)
 
 **Sensibilidade ao corte.** Na simulação, 24 de 129 respostas válidas mudam de quadrante ao aplicar medianas locais. A contagem de alta exigência passa de 15 para 20 na primeira unidade e de 19 para 7 na segunda. Para comparar unidades, mantenha a mesma referência. Rode `python scripts/analisar.py` e depois `python scripts/gerar_relatorio.py` para gerar o relatório e as tabelas.
 

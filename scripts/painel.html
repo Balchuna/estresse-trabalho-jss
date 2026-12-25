@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estresse no trabalho · Rafael Balchuna</title>
+<meta name="description" content="Mova o corte da Job Stress Scale e veja quem muda de grupo. Dados sintéticos.">
+<style>/*CSS*/
+.mesa{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+#plano{cursor:move;touch-action:none}
+.lado .barra{margin:8px 0 22px}
+.lado h3{font-size:18px;letter-spacing:-.02em}
+.resultado{border-left:4px solid var(--accent);padding:2px 0 2px 16px;margin-bottom:24px}
+.resultado b{display:block;font:680 clamp(40px,5vw,64px)/1 Bricolage,sans-serif;letter-spacing:-.04em;color:var(--strong)}
+.setor{display:grid;grid-template-columns:12.5em 1fr 9.5em;gap:16px;align-items:center;background:none;border:0;width:calc(100% + 16px);margin:0 -8px;padding:7px 8px;border-radius:5px;text-align:left}
+.setor:hover,.setor[aria-pressed=true]{background:var(--panel)}
+.setor[aria-pressed=true]{box-shadow:inset 3px 0 var(--accent)}
+.setor span{font-size:14px;color:var(--dim);text-align:right}
+.trilho{display:flex;height:16px;gap:2px}
+.trilho i{transition:flex-grow .25s;min-width:0}
+.deslize{display:grid;gap:2px;font-size:14px;color:var(--dim)}
+@media(max-width:820px){.mesa{grid-template-columns:1fr}}
+@media(max-width:640px){.setor{grid-template-columns:1fr 8.5em}.setor .trilho{grid-column:1/-1;grid-row:2}}
+</style></head><body>
+<!--TOPO-->
+<main>
+<div class="abre">
+<p class="micro" data-en="Synthetic data · {{N}} simulated workers in two sites">Dados sintéticos · {{N}} pessoas simuladas em duas unidades</p>
+<h1 data-en="Move the cut-off, and <em>{{DE}} people</em> at high strain become {{PARA}}.">Mude o corte, e <em>{{DE}} pessoas</em> em alta exigência viram {{PARA}}.</h1>
+<p class="lead" data-en="Each point is one person in the Job Stress Scale. High strain means high demand with little control. But “high” compared with whom? Drag the lines and see who changes group.">Cada ponto é uma pessoa na Job Stress Scale. Alta exigência é muita demanda com pouco controle. Mas “muita” em relação a quem? Arraste as linhas e veja quem muda de grupo.</p>
+</div>
+<section><div class="mesa">
+<div><div class="quadro" id="qp"><canvas id="plano" aria-hidden="true"></canvas><div class="dica"></div></div>
+<div class="deslize"><label for="cd" id="rd"></label><input type="range" id="cd" min="5" max="20" step="0.5"><label for="cc" id="rc"></label><input type="range" id="cc" min="6" max="24" step="0.5"></div></div>
+<div class="lado">
+<div class="resultado"><b id="alta"></b><span id="altat" role="status"></span></div>
+<h3 data-en="Cut-off">Corte</h3><div class="barra" id="cortes"></div>
+<h3 data-en="Who appears">Quem aparece</h3><div class="barra" id="unidades"></div>
+<div class="barra"><button class="bt" id="apoio" aria-pressed="false" data-en="Only low social support">Só com baixo apoio social</button></div>
+<div class="legenda"><span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg> <span data-en="Site 1">Unidade 1</span></span><span><svg width="12" height="12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" fill="currentColor"/></svg> <span data-en="Site 2">Unidade 2</span></span><span><i style="box-shadow:inset 0 0 0 2px var(--fg);border-radius:50%"></i><span data-en="Changed group">Mudou de grupo</span></span></div>
+</div></div></section>
+<section>
+<h2 data-en="Which teams it lands on">Em quais equipes isso cai</h2>
+<p data-en="The bars follow the lines above. Click a team to isolate it. Teams with fewer than 5 people were merged into “Other” before any analysis.">As barras acompanham as linhas acima. Clique em uma equipe para isolar. Equipes com menos de 5 pessoas foram unidas em “Outros” antes de qualquer análise.</p>
+<div class="legenda" id="legq"></div><div id="setores"></div>
+</section>
+<section>
+<h2 data-en="Which cut-off is right">Qual corte está certo</h2>
+<p data-en="To compare sites, use one shared median. A median per site places each person among their own colleagues, and hides the difference between sites. The study uses the shared one and shows the other.">Para comparar unidades, use uma mediana só. A mediana de cada unidade situa a pessoa entre os próprios colegas e esconde a diferença entre unidades. O estudo usa a geral e mostra a outra.</p>
+<p style="margin-top:14px" data-en="Individual points only appear here because the people are simulated. With a real survey, the pipeline refuses to output any group smaller than 5.">Os pontos individuais só aparecem aqui porque as pessoas são simuladas. Com uma pesquisa real, o código recusa qualquer grupo com menos de 5.</p>
+<div class="barra"><a class="bt" style="text-decoration:none" href="https://balchuna.github.io/people/relatorio.html" data-en="Full report (Portuguese)">Relatório completo</a><a class="bt" style="text-decoration:none" href="https://github.com/Balchuna/estresse-trabalho-jss/blob/main/docs/METODO.md" data-en="Method and sources (Portuguese)">Método e fontes</a></div>
+</section></main>
+<footer><span data-en="A screening scale. It does not diagnose people.">Escala de rastreamento. Não diagnostica pessoas.</span><span>Rafael Balchuna</span></footer>
+<script>
+const D = /*DADOS*/;
+/*JS*/
+// p = [unidade, setor, demanda, controle, apoio]. "Alto" é estar acima do corte, como em src/jss/analise.py.
+const P = D.pessoas, Q = [
+  {id: 'alta', pt: 'Alta exigência', en: 'High strain', cor: 'accent'}, {id: 'ativo', pt: 'Trabalho ativo', en: 'Active', cor: 'calm2'},
+  {id: 'passivo', pt: 'Trabalho passivo', en: 'Passive', cor: 'calm'}, {id: 'baixa', pt: 'Baixa exigência', en: 'Low strain', cor: 'line'}];
+const grupo = (p, [d, c]) => p[2] > d ? p[3] > c ? 1 : 0 : p[3] > c ? 3 : 2;
+let corte = [...D.cortes[0]], unidade = -1, equipe = -1, soBaixo = false, foco = null, pega = null;
+const visivel = p => (unidade < 0 || p[0] === unidade) && (equipe < 0 || p[1] === equipe) && (!soBaixo || p[4] <= D.apoio);
+const cv = $('#plano'), qp = $('#qp');
+let G = {}, pontos = [];
+// Notas iguais ocupam a mesma célula: os pontos se espalham em espiral, sempre na mesma ordem.
+const celula = new Map(); P.forEach((p, i) => { const k = p[2] + '|' + p[3]; celula.set(k, [...(celula.get(k) || []), i]); });
+const maior = Math.max(...[...celula.values()].map(l => l.length));
+function plano() {
+  const larg = cv.clientWidth, H = Math.min(600, Math.max(360, larg * .82)), [c, W] = preparar(cv, H), e = 34, pe = 40, topo = 12, dir = 10;
+  const X = d => e + (d - 4.5) / 16 * (W - e - dir), Y = v => H - pe - (v - 5.5) / 19 * (H - topo - pe);
+  G = {X, Y, W, H, e, pe, topo, dir, iX: x => 4.5 + (x - e) / (W - e - dir) * 16, iY: y => 5.5 + (H - pe - y) / (H - topo - pe) * 19};
+  const lx = X(Math.floor(corte[0]) + .5), ly = Y(Math.floor(corte[1]) + .5), sx = X(6) - X(5), sy = Y(6) - Y(7), r = Math.max(2.6, Math.min(6, sx / 5.2));
+  c.fillStyle = cor('panel'); c.fillRect(e, topo, W - e - dir, H - topo - pe);
+  c.fillStyle = cor('accent'); c.globalAlpha = .13; c.fillRect(lx, ly, W - dir - lx, H - pe - ly); c.globalAlpha = 1;
+  const n = [0, 0, 0, 0]; P.forEach(p => visivel(p) && n[grupo(p, corte)]++);
+  const fs = W < 420 ? 13 : 15, cantos = [[W - dir - 10, H - pe - 12, 'right'], [W - dir - 10, topo + 20, 'right'], [e + 10, H - pe - 12, 'left'], [e + 10, topo + 20, 'left']];
+  c.fillStyle = cor('dim'); c.font = '500 12px ' + cor('mono'); c.textAlign = 'center';
+  for (const d of [5, 10, 15, 20]) c.fillText(d, X(d), H - pe + 18);
+  c.textAlign = 'right'; for (const v of [6, 12, 18, 24]) c.fillText(v, e - 8, Y(v) + 4);
+  c.textAlign = 'center'; c.fillText(T('demanda →', 'demand →'), e + (W - e - dir) / 2, H - 4);
+  c.save(); c.translate(10, topo + (H - topo - pe) / 2); c.rotate(-Math.PI / 2); c.fillText(T('controle →', 'control →'), 0, 0); c.restore();
+  pontos = [];
+  for (const l of celula.values()) l.forEach((i, k) => {
+    const a = k * 2.399963, raio = l.length === 1 ? 0 : Math.sqrt(k + .35) * r * 1.42, p = P[i];
+    pontos.push([X(p[2]) + Math.min(sx * .62, raio) * Math.cos(a), Y(p[3]) + Math.min(sy * .75, raio) * Math.sin(a), i]);
+  });
+  for (const [x, y, i] of pontos) {
+    const p = P[i], g = grupo(p, corte), ve = visivel(p);
+    c.globalAlpha = ve ? 1 : .1; c.fillStyle = g === 0 ? cor('accent') : cor('calm2');
+    c.beginPath(); p[0] ? c.rect(x - r * .9, y - r * .9, r * 1.8, r * 1.8) : c.arc(x, y, r, 0, 7); c.fill();
+    if (ve && g !== grupo(p, D.cortes[0]) || foco === i) { c.strokeStyle = cor('fg'); c.lineWidth = foco === i ? 2.5 : 1.8; c.beginPath(); c.arc(x, y, r + 2.6, 0, 7); c.stroke(); }
+  }
+  c.globalAlpha = 1; c.strokeStyle = cor('fg'); c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(lx, topo); c.lineTo(lx, H - pe); c.moveTo(e, ly); c.lineTo(W - dir, ly); c.stroke();
+  c.fillStyle = cor('fg'); c.beginPath(); c.arc(lx, ly, 8, 0, 7); c.fill();
+  for (const [x0, y0] of [[lx, topo], [e, ly]]) { c.beginPath(); c.arc(x0, y0, 5, 0, 7); c.fill(); }
+  cantos.forEach(([x, y, al], g) => { c.textAlign = al; const s = `${n[g]}  ${Q[g][idioma]}`; c.font = `650 ${fs}px DM,sans-serif`; c.lineWidth = 5; c.strokeStyle = cor('panel'); c.lineJoin = 'round'; if (g) c.strokeText(s, x, y); c.fillStyle = cor(g ? 'fg' : 'strong'); c.fillText(s, x, y); });
+}
+const onde = ev => { const r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+cv.onpointerdown = ev => {
+  const [x, y] = onde(ev), dx = Math.abs(x - G.X(Math.floor(corte[0]) + .5)), dy = Math.abs(y - G.Y(Math.floor(corte[1]) + .5)), t = ev.pointerType === 'mouse' ? 10 : 24;
+  pega = dx < t && dy < t ? 'xy' : dx < t ? 'x' : dy < t ? 'y' : null;
+  if (pega) { cv.setPointerCapture(ev.pointerId); dica(qp); foco = null; } else mostra(ev);
+};
+cv.onpointermove = ev => {
+  if (pega) { const [x, y] = onde(ev); muda(pega.includes('x') ? Math.round(G.iX(x) - .5) : corte[0], pega.includes('y') ? Math.round(G.iY(y) - .5) : corte[1]); }
+  else if (ev.pointerType === 'mouse') mostra(ev);
+};
+cv.onpointerup = cv.onpointercancel = () => pega = null;
+cv.onpointerleave = () => { if (!pega && foco !== null) { foco = null; dica(qp); plano(); } };
+function mostra(ev) {
+  const [x, y] = onde(ev); let m = null, md = 15 ** 2;
+  for (const q of pontos) { if (!visivel(P[q[2]])) continue; const d = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (d < md) { md = d; m = q; } }
+  const novo = m ? m[2] : null; if (novo === foco) return; foco = novo; plano();
+  if (!m) return dica(qp); const p = P[foco];
+  dica(qp, m[0], m[1], `<b>${Q[grupo(p, corte)][idioma]}</b>${T('Unidade', 'Site')} ${p[0] + 1} · ${nome(p[1])}<br>${T('demanda', 'demand')} ${p[2]} · ${T('controle', 'control')} ${p[3]} · ${T('apoio', 'support')} ${p[4]}`);
+}
+const nome = s => T(D.setores[s], D.setoresEn[s]);
+function muda(d, c) { corte = [Math.max(5, Math.min(20, d)), Math.max(6, Math.min(24, c))]; tudo(); }
+const igual = c => Math.floor(c[0]) === Math.floor(corte[0]) && Math.floor(c[1]) === Math.floor(corte[1]);
+function botoes(alvo, lista) { $(alvo).replaceChildren(...lista.map(([t, on, f], k) => { const b = document.createElement('button'); b.className = 'bt'; b.textContent = t; b.setAttribute('aria-pressed', on); b.onclick = () => { f(); $(alvo).children[k].focus({preventScroll: true}); }; return b; })); }
+function lado() {
+  const v = P.filter(visivel), a = v.filter(p => grupo(p, corte) === 0).length, m = v.filter(p => grupo(p, corte) !== grupo(p, D.cortes[0])).length;
+  $('#alta').textContent = a;
+  $('#altat').textContent = T(`de ${v.length} em alta exigência (${num(v.length ? 100 * a / v.length : 0)}%). `, `of ${v.length} at high strain (${num(v.length ? 100 * a / v.length : 0)}%). `) + (m ? T(`${m} ${m > 1 ? 'mudaram' : 'mudou'} de grupo em relação à mediana geral.`, `${m} changed group against the shared median.`) : T('Corte na mediana geral.', 'Cut at the shared median.'));
+  $('#cd').value = corte[0]; $('#cc').value = corte[1];
+  $('#rd').textContent = T('Demanda alta: acima de ', 'High demand: above ') + num(corte[0], corte[0] % 1 ? 1 : 0);
+  $('#rc').textContent = T('Controle alto: acima de ', 'High control: above ') + num(corte[1], corte[1] % 1 ? 1 : 0);
+  botoes('#cortes', [[T('Mediana geral', 'Shared median'), 0], [T('Mediana da unidade 1', 'Site 1 median'), 1], [T('Mediana da unidade 2', 'Site 2 median'), 2]].map(([t, k]) => [t, igual(D.cortes[k]), () => { if (k) { unidade = k - 1; equipe = -1; } muda(...D.cortes[k]); }]));
+  botoes('#unidades', [[T('Todos', 'Everyone'), -1], [T('Unidade 1', 'Site 1'), 0], [T('Unidade 2', 'Site 2'), 1]].map(([t, u]) => [t, unidade === u && equipe < 0, () => { unidade = u; equipe = -1; tudo(); }]));
+  $('#legq').innerHTML = Q.map(q => `<span><i style="background:var(--${q.cor})"></i>${q[idioma]}</span>`).join('');
+}
+function setores() {
+  const l = D.grupos.map(([u, s]) => { const g = P.filter(p => p[0] === u && p[1] === s && (!soBaixo || p[4] <= D.apoio)), n = [0, 0, 0, 0]; g.forEach(p => n[grupo(p, corte)]++); return {u, s, t: g.length, n}; });
+  l.sort((a, b) => (b.n[0] / b.t || 0) - (a.n[0] / a.t || 0) || b.t - a.t);
+  $('#setores').replaceChildren(...l.map(o => {
+    const b = document.createElement('button'), on = unidade === o.u && equipe === o.s; b.className = 'setor'; b.setAttribute('aria-pressed', on);
+    b.innerHTML = `<b>${nome(o.s)} · ${T('U', 'S')}${o.u + 1}</b><div class="trilho">${o.n.map((v, k) => v ? `<i style="flex:${v} 0 0;background:var(--${Q[k].cor})"></i>` : '').join('')}</div><span>${o.n[0]} ${T('de', 'of')} ${o.t}${o.t ? ` · ${num(100 * o.n[0] / o.t)}%` : ''}</span>`;
+    b.onclick = () => { if (on) { equipe = -1; unidade = -1; } else { unidade = o.u; equipe = o.s; } tudo(); }; return b;
+  }));
+}
+function tudo() { plano(); lado(); setores(); }
+$('#cd').oninput = ev => muda(+ev.target.value, corte[1]);
+$('#cc').oninput = ev => muda(corte[0], +ev.target.value);
+$('#apoio').onclick = () => { soBaixo = !soBaixo; $('#apoio').setAttribute('aria-pressed', soBaixo); tudo(); };
+aoMudar.push(tudo); tudo();
+</script></body></html>

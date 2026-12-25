@@ -8,7 +8,7 @@ A people-analytics pipeline that goes from a messy survey export to a report: cl
 
 **All 130 responses are synthetic**, produced by a [seeded script](scripts/gerar_dados.py). The differences between departments were planted. This shows a method, not a finding about any company.
 
-[**Read the report**](https://balchuna.github.io/people/) · [Notebook](analise.ipynb) · [Scoring method and sources](docs/METODO.md) (all in Portuguese)
+[**Move the cut-off yourself**](https://balchuna.github.io/people/?lang=en) · [Full report](https://balchuna.github.io/people/relatorio.html) · [Notebook](analise.ipynb) · [Scoring method and sources](docs/METODO.md) (the last three in Portuguese)
 
 ![Share of each strain quadrant by department](resultados/figuras/quadrantes_por_setor.png)
 
@@ -36,6 +36,7 @@ python scripts/gerar_dados.py      # synthetic raw survey
 python scripts/limpar.py           # clean and anonymise
 python scripts/analisar.py         # tables and charts in resultados/
 python scripts/gerar_relatorio.py  # HTML report
+python scripts/gerar_painel.py     # interactive page, synthetic data only
 python -m pytest -q
 ```
 
