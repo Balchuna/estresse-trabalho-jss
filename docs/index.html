@@ -164,9 +164,9 @@ let G = {}, pontos = [];
 const celula = new Map(); P.forEach((p, i) => { const k = p[2] + '|' + p[3]; celula.set(k, [...(celula.get(k) || []), i]); });
 const maior = Math.max(...[...celula.values()].map(l => l.length));
 function plano() {
-  const larg = cv.clientWidth, H = Math.min(600, Math.max(360, larg * .82)), [c, W] = preparar(cv, H), e = 34, pe = 40, topo = 12, dir = 10;
-  const X = d => e + (d - 4.5) / 16 * (W - e - dir), Y = v => H - pe - (v - 5.5) / 19 * (H - topo - pe);
-  G = {X, Y, W, H, e, pe, topo, dir, iX: x => 4.5 + (x - e) / (W - e - dir) * 16, iY: y => 5.5 + (H - pe - y) / (H - topo - pe) * 19};
+  const larg = cv.clientWidth, H = Math.min(600, Math.max(390, larg * .84)), [c, W] = preparar(cv, H), e = 34, pe = 40, topo = 12, dir = 10;
+  const X = d => e + (d - 4.5) / 16 * (W - e - dir), Y = v => H - pe - (v - 4) / 22 * (H - topo - pe);
+  G = {X, Y, W, H, e, pe, topo, dir, iX: x => 4.5 + (x - e) / (W - e - dir) * 16, iY: y => 4 + (H - pe - y) / (H - topo - pe) * 22};
   const lx = X(Math.floor(corte[0]) + .5), ly = Y(Math.floor(corte[1]) + .5), sx = X(6) - X(5), sy = Y(6) - Y(7), r = Math.max(2.6, Math.min(6, sx / 5.2));
   c.fillStyle = cor('panel'); c.fillRect(e, topo, W - e - dir, H - topo - pe);
   c.fillStyle = cor('accent'); c.globalAlpha = .13; c.fillRect(lx, ly, W - dir - lx, H - pe - ly); c.globalAlpha = 1;
